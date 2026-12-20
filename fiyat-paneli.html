@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AHMEDOS | Fiyat Kontrol Paneli</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff3e7;color:#252525;font-family:Arial,sans-serif}
+header{background:#ed7019;color:white;text-align:center;padding:18px}
+header img{width:100%;max-width:420px;border-radius:12px}
+h1{font-size:24px;margin:12px 0 5px}
+main{max-width:650px;margin:auto;padding:16px 16px 110px}
+section{background:white;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
+h2{font-size:18px;color:#c45108}
+input,button{font:inherit;border-radius:9px;padding:13px}
+input{width:100%;border:1px solid #ccc;margin:6px 0}
+button{width:100%;border:0;background:#ed7019;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.product{display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;padding:8px 0}
+.product span{flex:1;font-weight:bold}
+.product input{width:100px;font-size:20px;font-weight:bold;text-align:center}
+footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:14px;box-shadow:0 -2px 12px #0002}
+footer button{background:#198754;max-width:650px;display:block;margin:auto}
+#status{text-align:center;white-space:pre-wrap;padding:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<img src="album/banner2.webp" alt="AHMEDOS">
+<h1>Fiyat Kontrol Paneli</h1>
+</header>
+<main>
+<section id="login" hidden>
+<h2>Panel Girişi</h2>
+<form id="loginForm">
+<input id="email" type="email" placeholder="E-posta adresiniz" required>
+<input id="password" type="password" placeholder="Şifreniz" required>
+<button>Giriş Yap</button>
+</form>
+</section>
+<div id="status">Bağlanıyor...</div>
+<div id="products"></div>
+<button id="logout" hidden>Oturumu Kapat</button>
+</main>
+<footer id="actions" hidden>
+<button id="publish">FİYATLARI YAYINLA</button>
+</footer>
+<script src="menu.js?v=9"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=supabase.createClient(
+'https://trpuuvebawobdnvsftex.supabase.co',
+'sb_publishable_FzHjIKMsCb5WqcO3mwNUCw_ZmiLa9Az',
+{auth:{persistSession:true,autoRefreshToken:true}}
+);
+const el=id=>document.getElementById(id);
+const status=t=>el('status').textContent=t;
+let original=new Map();
+
+async function load(){
+const {data,error}=await db.from('menu_prices')
+.select('product_id,price').eq('business_id','ahmedos');
+if(error){status(error.message);return;}
+original=new Map(data.map(r=>[r.product_id,Number(r.price)]));
+el('products').replaceChildren();
+menu.cats.forEach((cat,c)=>{
+const section=document.createElement('section');
+const h=document.createElement('h2');
+h.textContent=cat;
+section.append(h);
+menu.items.forEach((item,i)=>{
+if(item.cat!==c||!original.has(i))return;
+const row=document.createElement('div');
+row.className='product';
+const name=document.createElement('span');
+name.textContent=item.name;
+const input=document.createElement('input');
+input.type='number';
+input.min='0';
+input.max='99999999.99';
+input.step='0.01';
+input.required=true;
+input.value=original.get(i);
+input.dataset.id=i;
+row.append(name,input,document.createTextNode('TL'));
+section.append(row);
+});
+el('products').append(section);
+});
+el('actions').hidden=false;
+status('Güncel fiyatlar yüklendi.');
+}
+
+async function start(){
+const {data:{session}}=await db.auth.getSession();
+el('login').hidden=!!session;
+el('logout').hidden=!session;
+el('actions').hidden=true;
+el('products').replaceChildren();
+if(!session){status('Lütfen giriş yapınız.');return;}
+const {data,error}=await db.from('menu_owners')
+.select('business_id').eq('business_id','ahmedos').maybeSingle();
+if(error||!data){status('Bu hesap AHMEDOS paneline bağlı değil.');return;}
+await load();
+}
+
+el('loginForm').onsubmit=async e=>{
+e.preventDefault();
+status('Giriş yapılıyor...');
+const {error}=await db.auth.signInWithPassword({
+email:el('email').value.trim(),
+password:el('password').value
+});
+if(error){status('Giriş başarısız. Bilgilerinizi kontrol edin.');return;}
+el('password').value='';
+await start();
+};
+
+el('publish').onclick=async()=>{
+const inputs=[...document.querySelectorAll('input[data-id]')];
+if(inputs.some(i=>!i.checkValidity())){
+status('Lütfen geçerli fiyatlar giriniz.');return;
+}
+const changed=inputs.filter(i=>Number(i.value)!==original.get(Number(i.dataset.id)));
+if(!changed.length){status('Değişiklik bulunmuyor.');return;}
+el('publish').disabled=true;
+status('Fiyatlar kaydediliyor...');
+try{
+for(const input of changed){
+const id=Number(input.dataset.id);
+const price=Number(input.value);
+const {data,error}=await db.from('menu_prices')
+.update({price,updated_at:new Date().toISOString()})
+.eq('business_id','ahmedos').eq('product_id',id)
+.select('product_id').single();
+if(error||!data)throw new Error('Kayıt başarısız: '+id);
+original.set(id,price);
+}
+status('Fiyatlar başarıyla kaydedildi.');
+}catch(e){
+status('İşlem tamamlanamadı. Bazı fiyatlar kaydedilmiş olabilir. Tekrar deneyiniz.');
+}finally{el('publish').disabled=false;}
+};
+
+el('logout').onclick=async()=>{
+await db.auth.signOut();
+await start();
+};
+start().catch(()=>status('Bağlantı hatası. Sayfayı yenileyiniz.'));
+</script>
+</body>
+</html>
