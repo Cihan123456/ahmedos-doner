@@ -27,6 +27,15 @@
 <form id="details">
 <fieldset><legend>Teslimat şekli</legend><div class="methods"><label><input type="radio" name="method" value="Paket servis" checked><span>Paket servis</span></label><label><input type="radio" name="method" value="Gel al"><span>Gel al</span></label></div></fieldset>
 <label>Adınız<input id="customer" autocomplete="given-name" maxlength="60" placeholder="Adınızı yazın" required></label>
+  
+<label>WhatsApp telefon numaranız
+<input id="customerPhone" type="tel"
+autocomplete="tel" inputmode="tel"
+pattern="(0|\+90|90)?5[0-9]{9}"
+maxlength="13"
+placeholder="05XXXXXXXXX" required>
+</label>
+
 <label id="addr">Teslimat adresi<textarea id="address" rows="2" autocomplete="street-address" maxlength="300" placeholder="Mahalle, sokak, bina ve daire no" required></textarea></label>
 <p id="pickup" hidden>Vali Rahmi Bey Mah. Forbes Cad. No. 189/A, Buca</p>
 <label>Sipariş notu <small>(isteğe bağlı)</small><textarea id="note" rows="2" maxlength="280" placeholder="Örneğin, dürümlerden biri acısız olsun."></textarea></label>
