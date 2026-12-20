@@ -45,6 +45,18 @@ small{display:block;text-align:center;color:#777;margin-top:20px}
 <small>CİHAN REKLAM<br>Dijital Sipariş Yönetim Sistemi</small>
 </main>
 <script>
+
+const params = new URLSearchParams(location.hash.slice(1));
+
+document.getElementById('phone').value =
+ params.get('phone') || '';
+
+document.getElementById('order').value =
+ params.get('order') || '';
+
+if(location.hash){
+ history.replaceState(null, '', location.pathname);
+}
 function reply(approved){
 let phone=document.getElementById('phone').value.replace(/\D/g,'');
 if(phone.length===11 && phone.startsWith('0')){
