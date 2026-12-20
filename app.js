@@ -78,7 +78,9 @@ function activate(j){
  header.setAttribute('aria-label','Ahmedos Döner 19809 '+titles[j]);
  $('next').textContent=j===groups.length-1?'Menüye dön':titles[j]===titles[j+1]?'Diğer '+titles[j].toLocaleLowerCase('tr-TR'):'Sıradaki · '+titles[j+1];
 }
+let openingPage=null;
 function go(n){
+ openingPage=null;
  const j=clipIndex(n);
  activate(j);
  deck.scrollTop=deck.children[j].offsetTop;
@@ -88,12 +90,12 @@ deck.onscroll=()=>{
  if(frame)return;
  frame=requestAnimationFrame(()=>{
  frame=0;
- if(!deck.clientHeight)return;
+ if(!deck.clientHeight || openingPage!==null)return;
  const n=clipIndex(Math.round(deck.scrollTop/deck.clientHeight));
  if(n!==category)activate(n)
  })
 };
-new ResizeObserver(()=>{if(deck.clientHeight)deck.scrollTop=deck.children[category].offsetTop}).observe(deck);
+new ResizeObserver(()=>{if(deck.clientHeight)deck.scrollTop=deck.children[openingPage??category].offsetTop}).observe(deck);
 function searching(on){
  $('finder').hidden=!on;$('result').hidden=!on;deck.hidden=on;
  document.querySelector('.tools').hidden=on;
@@ -169,8 +171,23 @@ $('intro').onwheel=e=>{if(e.deltaY>20)$('start').click()};
 function startMenu(){
  const hash=location.hash,match=hash.match(/^#album-(\d+)$/);
  if(match||hash==='#menu'||hash==='#iletisim'||subset().length){
- intro(false);go(match?Number(match[1])-2:hash==='#iletisim'?groups.length-1:0)
+ intro(false);
+ const target=clipIndex(match?Number(match[1])-2:hash==='#iletisim'?groups.length-1:0);
+ go(target);
+ // Keep deep links aligned across the first layout, font swap and scroll restoration.
+ if(target){
+  openingPage=target;
+  const align=()=>{
+   if(openingPage!==target)return;
+   deck.scrollTop=deck.children[target].offsetTop;
+   activate(target);
+  };
+  requestAnimationFrame(()=>{align();requestAnimationFrame(align)});
+  Promise.all([document.fonts.ready, document.readyState==='complete'?Promise.resolve():new Promise(resolve=>window.addEventListener('load',resolve,{once:true}))])
+    .then(()=>requestAnimationFrame(()=>{if(openingPage===target){align();openingPage=null}}));
+ }
  }else{go(0);intro(true)}
 }
+for(const event of ['pointerdown','touchstart','wheel','keydown'])document.addEventListener(event,()=>{openingPage=null},{capture:true,passive:true});
 update();methodChange();
 window.addEventListener('hashchange',startMenu);startMenu();
