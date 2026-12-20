@@ -1,0 +1,29 @@
+name: Generate panel icons
+on:
+  push:
+    paths:
+      - '.github/workflows/panel-icons.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - run: |
+          python - <<'PY'
+          from PIL import Image
+          im=Image.open('intro.jpg').convert('RGB')
+          w,h=im.size
+          # Square crop centered on the original logo.
+          im=im.crop((0,round(h*0.055),w,round(h*0.055)+w))
+          for size in (192,512,180):
+              im.resize((size,size),Image.Resampling.LANCZOS).save(f'icons/panel-{size}.png')
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icons/panel-*.png
+          git diff --cached --quiet || (git commit -m "Add original logo icons" && git push)
