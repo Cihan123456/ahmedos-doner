@@ -147,9 +147,37 @@ document.addEventListener('click',e=>{
 const delivery=()=>$('details').elements.method.value==='Paket servis';
 function methodChange(){$('addr').hidden=$('address').disabled=!delivery();$('address').required=delivery();$('pickup').hidden=delivery()}
 $('details').onchange=methodChange;
+
 function compose(){
- return ['Merhaba Ahmedos Döner, sipariş vermek istiyorum.','',...subset().map(i=>cart[i]+' × '+itemName(i)+' — '+money(cart[i]*items[i].price)),'','Ürün toplamı '+money(total()),$('details').elements.method.value,'Adım '+$('customer').value.trim(),...(delivery()?['Adresim '+$('address').value.trim()]:[]),...($('note').value.trim()?['Sipariş notum '+$('note').value.trim()]:[]),'','Siparişimi ve ödenecek tutarı teyit eder misiniz?'].join('\n')
+ const orderId = 'AH-' + Date.now().toString(36).toUpperCase();
+ const customerPhone = $('customerPhone').value.trim();
+ const panel = new URL('siparis-paneli.html', location.href);
+ panel.search = '';
+ panel.hash = new URLSearchParams({
+   phone: customerPhone,
+   order: orderId
+ }).toString();
+
+ return [
+ 'Merhaba Ahmedos Döner, sipariş vermek istiyorum.',
+ 'Sipariş No: ' + orderId,
+ '',
+ ...subset().map(i=>cart[i]+' × '+itemName(i)+' — '+money(cart[i]*items[i].price)),
+ '',
+ 'Ürün toplamı '+money(total()),
+ $('details').elements.method.value,
+ 'Adım '+$('customer').value.trim(),
+ 'Telefonum '+customerPhone,
+ ...(delivery()?['Adresim '+$('address').value.trim()]:[]),
+ ...($('note').value.trim()?['Sipariş notum '+$('note').value.trim()]:[]),
+ '',
+ 'Siparişimi ve ödenecek tutarı teyit eder misiniz?',
+ '',
+ 'İŞLETME İÇİN SİPARİŞ ONAY PANELİ:',
+ panel.href
+ ].join('\n');
 }
+
 for(const id of ['customer','address'])$(id).oninput=()=>$(id).setCustomValidity('');
 $('details').onsubmit=e=>{
  e.preventDefault();if(!subset().length)return;
