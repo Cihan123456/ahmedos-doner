@@ -1,0 +1,24 @@
+{
+  "id": "./fiyat-paneli.html",
+  "name": "AHMEDOS Fiyat Paneli",
+  "short_name": "Fiyat Paneli",
+  "start_url": "./fiyat-paneli.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#173a29",
+  "theme_color": "#ff7b12",
+  "icons": [
+    {
+      "src": "icons/panel-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/panel-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
