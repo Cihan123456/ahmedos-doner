@@ -50,5 +50,35 @@ placeholder="05XXXXXXXXX" required>
 <a class="cta wa" id="send" rel="noreferrer noopener" target="_blank"><svg><use href="#chat"/></svg>WhatsApp’ta aç</a>
 <button id="copy" class="back">Mesajı kopyala</button></dialog>
 <div id="live" role="status" class="sr"></div>
-<script src="menu.js?v=9"></script><script src="contacts.js"></script><script src="groups.js?v=7"></script><script src="app.js?v=12"></script>
+<script src="menu.js?v=9"></script>
+<script src="contacts.js"></script>
+<script src="groups.js?v=7"></script>
+<script>
+(async function(){
+try{
+const response=await fetch(
+'https://trpuuvebawobdnvsftex.supabase.co/rest/v1/menu_prices?business_id=eq.ahmedos&select=product_id,price',
+{
+headers:{
+apikey:'sb_publishable_FzHjIKMsCb5WqcO3mwNUCw_ZmiLa9Az'
+},
+cache:'no-store',
+signal:AbortSignal.timeout(5000)
+}
+);
+if(!response.ok)throw new Error('Fiyat bağlantısı');
+const prices=await response.json();
+prices.forEach(row=>{
+if(menu.items[row.product_id]){
+menu.items[row.product_id].price=Number(row.price);
+}
+});
+}catch(error){
+console.warn('Güncel fiyatlar alınamadı.',error);
+}
+const script=document.createElement('script');
+script.src='app.js?v=12';
+document.body.appendChild(script);
+})();
+</script>
 </html>
