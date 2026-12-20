@@ -1,7 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id), {cats,items,phone}=menu, mobile=matchMedia('(max-width:800px)');
 // Keep routing and the test notice in the same version, even with a cached menu.
-const testWhatsApp='905385142979'; // Clear after the test to restore the restaurant.
+
+const testWhatsApp='';
+
 const testMode=Boolean(testWhatsApp);
 const whatsappNumber=testWhatsApp||phone;
 const whatsappUrl='https://wa.me/'+whatsappNumber;
