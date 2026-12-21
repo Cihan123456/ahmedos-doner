@@ -229,3 +229,7 @@ header:before{background-size:cover;filter:brightness(.68);background-position:5
 #links .social img:first-child{width:19%}
 #links .location span{font-size:min(3.24cqw,3.18cqh)}
 #testNotice{margin:10px 0;padding:10px 12px;background:#fff1d7;border-left:4px solid #ff8017;border-radius:8px;color:#6a2700;font:700 14px/1.36 Arial}
+
+/* Arap Döner: give the whole platter more room without zoom or clipping. */
+.n3 .card[data-id="15"]{grid-template-columns:54% 46%}
+.n3 .card[data-id="15"] .dish{padding-inline:0 4px}

@@ -66,7 +66,7 @@ const banners=groups.map(g=>'album/banner'+g[3]+'.webp');
 banners.forEach(url=>{const preload=new Image();preload.src=url});
 function card(i){
  const p=items[i];
- return '<article class="card" data-id="'+i+'"><div class="spec">'+description(i)+'</div><div class="dish"><img loading="lazy" decoding="async" src="photos/'+i+'.webp" alt=""></div><div class="buy">'+(p.price?'<strong>'+p.price+' <span>TL</span></strong>':'')+'<div class="act" data-act="'+i+'">'+controls(i)+'</div></div></article>'
+ return '<article class="card" data-id="'+i+'"><div class="spec">'+description(i)+'</div><div class="dish"><img loading="lazy" decoding="async" src="photos/'+(i===30?'new-30.svg':[11,12,13,14,16,28,29,31].includes(i)?'new-'+i+'.webp':i+'.webp')+'" alt=""></div><div class="buy">'+(p.price?'<strong>'+p.price+' <span>TL</span></strong>':'')+'<div class="act" data-act="'+i+'">'+controls(i)+'</div></div></article>'
 }
 tabs.innerHTML=titles.map((t,n)=>pageOf(n)!==n?'':'<button data-cat="'+n+'">'+t+'</button>').join('');
 deck.innerHTML=groups.map(([name,start,len],j)=>'<section aria-label="'+name+'" class="sheet n'+len+'">'+(len?Array.from({length:len},(_,k)=>card(start+k)).join(''):contactPanel())+'</section>').join('');
