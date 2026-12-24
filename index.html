@@ -25,7 +25,7 @@
 <button class="back" id="more">Ürün eklemeye devam et</button>
 <p id="testNotice" hidden></p>
 <form id="details">
-<fieldset><legend>Teslimat şekli</legend><div class="methods"><label><input type="radio" name="method" value="Paket servis" checked><span>Paket servis</span></label><label><input type="radio" name="method" value="Gel al"><span>Gel al</span></label></div></fieldset>
+<fieldset><legend>Sipariş şekli</legend><div class="methods"><label><input type="radio" name="method" value="Paket servis" checked><span>Paket servis</span></label><label><input type="radio" name="method" value="Gel al"><span>Gel al</span></label><label><input type="radio" name="method" value="Masaya sipariş"><span>Masaya sipariş</span></label></div></fieldset>
 <label>Adınız<input id="customer" autocomplete="given-name" maxlength="60" placeholder="Adınızı yazın" required></label>
   
 <label>WhatsApp telefon numaranız
@@ -37,6 +37,7 @@ placeholder="05XXXXXXXXX" required>
 </label>
 
 <label id="addr">Teslimat adresi<textarea id="address" rows="2" autocomplete="street-address" maxlength="300" placeholder="Mahalle, sokak, bina ve daire no" required></textarea></label>
+<label id="tableLabel" hidden>Masa numarası<input id="tableNo" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{1,4}" placeholder="Örn. 5" disabled></label>
 <p id="pickup" hidden>Vali Rahmi Bey Mah. Forbes Cad. No. 189/A, Buca</p>
 <label>Sipariş notu <small>(isteğe bağlı)</small><textarea id="note" rows="2" maxlength="280" placeholder="Örneğin, dürümlerden biri acısız olsun."></textarea></label>
 <button class="cta" type="submit">Siparişi kontrol et</button>
@@ -103,7 +104,7 @@ busy=false;
 await refreshPrices();
 
 const script=document.createElement('script');
-script.src='app.js?v=14';
+script.src='app-orders-v15.js?v=1';
 script.onload=()=>{
 setInterval(refreshPrices,2000);
 document.addEventListener('visibilitychange',()=>{
