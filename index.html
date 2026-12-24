@@ -114,4 +114,58 @@ window.addEventListener('focus',refreshPrices);
 document.body.appendChild(script);
 })();
 </script>
+
+<!-- Ahmedos GA4: analytics starts only with explicit consent; no order data sent. -->
+<style>
+#ahmAnalyticsChoice{position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:440px;margin:auto;z-index:40;background:#fff;color:#272727;border:1px solid #e1d4c8;border-radius:14px;padding:12px;box-shadow:0 4px 22px #0003;font:14px/1.4 system-ui,sans-serif}
+#ahmAnalyticsChoice[hidden]{display:none!important}
+#ahmAnalyticsChoice p{margin:0 0 8px}
+#ahmAnalyticsChoice div{display:flex;gap:8px}
+#ahmAnalyticsChoice button{flex:1;min-height:40px;border-radius:8px;border:1px solid #aa4a00;background:#fff;color:#713200;font:600 14px system-ui;cursor:pointer}
+#ahmAnalyticsChoice #ahmAllow{background:#ff7b12;color:#231500}
+#ahmAnalyticsSettings{position:fixed;top:6px;right:6px;z-index:15;border:1px solid #aaa;border-radius:6px;background:#fff;color:#3b3b3b;font:12px system-ui;padding:5px 7px}
+#ahmAnalyticsSettings[hidden]{display:none!important}
+</style>
+<aside id="ahmAnalyticsChoice" aria-label="İstatistik çerezleri" hidden>
+<p>Menü ziyaretlerini ölçmek için Google Analytics kullanıyoruz. İzin vermeseniz de menü ve sipariş çalışır.</p>
+<div><button type="button" id="ahmDeny">Reddet</button><button type="button" id="ahmAllow">İzin ver</button></div>
+</aside>
+<button type="button" id="ahmAnalyticsSettings" hidden>Çerez tercihi</button>
+<script>
+(()=>{
+  const id='G-PY68JYJGJX', key='ahmedosAnalyticsConsentV1';
+  const choice=document.getElementById('ahmAnalyticsChoice'), settings=document.getElementById('ahmAnalyticsSettings');
+  let decision=null, started=false;
+  try { decision=localStorage.getItem(key); } catch {}
+  function start(){
+    if(started)return; started=true;
+    window['ga-disable-'+id]=false;
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){window.dataLayer.push(arguments)}
+    gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config',id,{cookie_prefix:'ahmedos',cookie_path:'/ahmedos-doner/',allow_google_signals:false,allow_ad_personalization_signals:false,page_location:'https://cihan123456.github.io/ahmedos-doner/',page_referrer:'',page_title:'Ahmedos Döner | Dijital Menü'});
+    const js=document.createElement('script');js.async=true;js.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.append(js);
+  }
+  function save(next){
+    decision=next;
+    try{localStorage.setItem(key,next)}catch{}
+    choice.hidden=true; settings.hidden=false;
+    if(next==='granted'){
+      if(started){window['ga-disable-'+id]=false;window.dataLayer.push((function(){return arguments})('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'}))}
+      else start();
+    }else{
+      window['ga-disable-'+id]=true;
+      if(started)window.dataLayer.push((function(){return arguments})('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'}));
+      document.cookie.split(';').map(x=>x.trim().split('=')[0]).filter(x=>x.startsWith('ahmedos_')).forEach(x=>{document.cookie=x+'=; Max-Age=0; Path=/ahmedos-doner/; SameSite=Lax';document.cookie=x+'=; Max-Age=0; Path=/ahmedos-doner/; Domain=cihan123456.github.io; SameSite=Lax'});
+    }
+  }
+  document.getElementById('ahmAllow').addEventListener('click',()=>save('granted'));
+  document.getElementById('ahmDeny').addEventListener('click',()=>save('denied'));
+  settings.addEventListener('click',()=>{choice.hidden=false;settings.hidden=true});
+  if(decision==='granted')start();
+  if(decision==='granted'||decision==='denied')settings.hidden=false;
+  else choice.hidden=false;
+})();
+</script>
 </html>
