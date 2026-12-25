@@ -26,6 +26,7 @@
 <p id="testNotice" hidden></p>
 <form id="details">
 <fieldset><legend>Sipariş şekli</legend><div class="methods"><label><input type="radio" name="method" value="Paket servis" checked><span>Paket servis</span></label><label><input type="radio" name="method" value="Gel al"><span>Gel al</span></label><label><input type="radio" name="method" value="Masaya sipariş"><span>Masaya sipariş</span></label></div></fieldset>
+<fieldset><legend>Ödeme şekli</legend><div class="methods" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label><input type="radio" name="payment" value="Kredi kartı" required><span>Kredi kartı</span></label><label><input type="radio" name="payment" value="Nakit" required><span>Nakit</span></label></div></fieldset>
 <label>Adınız<input id="customer" autocomplete="given-name" maxlength="60" placeholder="Adınızı yazın" required></label>
   
 <label>WhatsApp telefon numaranız
@@ -104,7 +105,7 @@ busy=false;
 await refreshPrices();
 
 const script=document.createElement('script');
-script.src='app-orders-v15.js?v=1';
+script.src='app-orders-v16.js?v=2';
 script.onload=()=>{
 setInterval(refreshPrices,2000);
 document.addEventListener('visibilitychange',()=>{
